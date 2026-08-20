@@ -1,0 +1,253 @@
+/*
+  Design System — Component: Buttons
+  Canonical .btn system (BEM modifiers), plus the legacy flat class
+  names already shared across pages via dashboard.css — .btn-primary,
+  .btn-add, .btn-filter, .btn-secondary, .btn-ghost — aliased to the
+  same rules so existing markup needs no changes.
+
+  NOT covered here: page-specific button classes defined inside
+  individual page stylesheets (.btn-edit, .btn-save, .btn-approve,
+  .btn-delete-row, etc.). Those still render from their own files.
+  See the Batch 2 report for the full list.
+*/
+
+.btn,
+.btn-primary,
+.btn-add,
+.btn-filter,
+.btn--primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 40px;
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-body);
+    line-height: 1;
+    cursor: pointer;
+    background: var(--color-primary-500);
+    color: var(--color-white);
+    transition: background var(--duration-base) var(--easing-standard),
+                border-color var(--duration-base) var(--easing-standard),
+                transform var(--duration-fast) var(--easing-standard);
+}
+
+.btn:hover,
+.btn-primary:hover,
+.btn-add:hover,
+.btn-filter:hover,
+.btn--primary:hover {
+    background: var(--color-primary-600);
+}
+
+.btn:active,
+.btn-primary:active,
+.btn-add:active,
+.btn-filter:active,
+.btn--primary:active {
+    background: var(--color-primary-700);
+    transform: scale(0.97);
+}
+
+.btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-add:focus-visible,
+.btn-filter:focus-visible,
+.btn--primary:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-add:disabled,
+.btn-filter:disabled,
+.btn--primary:disabled {
+    background: var(--color-neutral-100);
+    color: var(--color-neutral-400);
+    border-color: var(--color-neutral-200);
+    cursor: not-allowed;
+}
+
+/* --- Secondary / Ghost (legacy: .btn-secondary, .btn-ghost) --- */
+.btn--secondary,
+.btn-secondary,
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 40px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-body);
+    line-height: 1;
+    cursor: pointer;
+    background: transparent;
+    color: #2b3658;
+    transition: background var(--duration-base) var(--easing-standard),
+                transform var(--duration-fast) var(--easing-standard);
+}
+
+.btn--secondary:hover,
+.btn-secondary:hover,
+.btn-ghost:hover {
+    background: var(--color-neutral-100);
+}
+
+.btn--secondary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+    transform: scale(0.97);
+}
+
+.btn--secondary:disabled,
+.btn-secondary:disabled,
+.btn-ghost:disabled {
+    /* Matches the primary-button disabled treatment above (filled pill +
+       neutral-400 text) instead of a transparent/neutral-300 "ghost" state —
+       that combination was low-contrast enough to read as invisible,
+       especially for Prev/Next controls that are disabled by default
+       whenever a table only has one page of results. */
+    color: var(--color-neutral-400);
+    border-color: var(--color-neutral-300);
+    cursor: not-allowed;
+    background: var(--color-neutral-100);
+}
+
+.btn--secondary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+/* --- New variants (additive — not used by existing markup yet) --- */
+.btn--success {
+    background: var(--color-success);
+    color: var(--color-white);
+    border-color: transparent;
+}
+.btn--success:hover { background: #128a3e; }
+.btn--success:active { background: #0f7735; }
+
+.btn--danger {
+    background: var(--color-danger);
+    color: var(--color-white);
+    border-color: transparent;
+}
+.btn--danger:hover { background: var(--color-danger-strong); }
+.btn--danger:active { background: #991b1b; }
+
+.btn--outline {
+    background: transparent;
+    color: var(--color-primary-600);
+    border: 1px solid var(--color-primary-500);
+}
+.btn--outline:hover { background: var(--color-primary-50); }
+
+.btn--ghost {
+    background: transparent;
+    color: var(--color-neutral-700);
+    border-color: transparent;
+}
+.btn--ghost:hover { background: var(--color-neutral-100); }
+
+/* --- Icon-only button --- */
+.btn--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-neutral-600);
+    cursor: pointer;
+    transition: background var(--duration-base) var(--easing-standard),
+                color var(--duration-base) var(--easing-standard);
+}
+.btn--icon:hover {
+    background: var(--color-neutral-100);
+    color: var(--color-primary-600);
+}
+
+/* --- Sizes (opt-in modifiers, apply alongside a variant class) --- */
+.btn--sm {
+    height: 32px;
+    padding: 0 var(--space-3);
+    font-size: var(--fs-body-sm);
+}
+.btn--sm.btn--icon { width: 32px; height: 32px; }
+
+.btn--md {
+    height: 40px;
+    padding: 0 var(--space-5);
+    font-size: var(--fs-body);
+}
+
+.btn--lg {
+    height: 48px;
+    padding: 0 var(--space-6);
+    font-size: 15.5px;
+}
+.btn--lg.btn--icon { width: 48px; height: 48px; }
+
+/*
+  --- Loading state (opt-in, UI-A) ---
+  Add alongside an existing button class: `<button class="btn-add btn--loading" disabled>`.
+  Hides the label (color: transparent keeps its layout width/height) and
+  centers a spinner over it. Works with any variant/size above without
+  needing markup changes to the label itself. JS toggles this class plus
+  the native `disabled` attribute — see assets/js/shared/button-loading.js.
+*/
+.btn--loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn--loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    animation: spin 0.6s linear infinite;
+}
+
+/* Light/transparent-background variants need a dark spinner instead of white */
+.btn--secondary.btn--loading::after,
+.btn-secondary.btn--loading::after,
+.btn-ghost.btn--loading::after,
+.btn--ghost.btn--loading::after,
+.btn--outline.btn--loading::after {
+    border-color: rgba(44, 94, 71, 0.25);
+    border-top-color: var(--color-primary-500);
+}
+
+.btn--sm.btn--loading::after {
+    width: 13px;
+    height: 13px;
+    margin: -6.5px 0 0 -6.5px;
+}
+
+.btn--lg.btn--loading::after {
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+}

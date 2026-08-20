@@ -1,0 +1,267 @@
+<?php
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/AuditLog.php';
+require_once __DIR__ . '/../config/jwt.php';
+
+class AuthController {
+    private $userModel;
+    private $auditLogModel;
+
+    public function __construct() {
+        $this->userModel = new User();
+        $this->auditLogModel = new AuditLog();
+    }
+
+    public function login($data) {
+        $inputUser = trim((string) ($data['username'] ?? $data['email'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+        $selectedRole = isset($data['role']) ? $this->normalizeRoleKey($data['role']) : null;
+
+        if ($inputUser === '' || $password === '') {
+            return ['error' => 'Email/Username and password are required', 'code' => 400];
+        }
+
+        if (strtolower((string) EnvironmentService::get('SEED_DEFAULT_USERS', 'false')) === 'true') {
+            $this->userModel->ensureDefaultUsers();
+        }
+        // allow login by email or username
+        if (filter_var($inputUser, FILTER_VALIDATE_EMAIL)) {
+            $user = $this->userModel->findByEmail($inputUser);
+        } else {
+            $user = $this->userModel->findByUsername($inputUser);
+        }
+        if (!$user || !$this->userModel->verifyPassword($password, $user)) {
+            return ['error' => 'Invalid credentials', 'code' => 401];
+        }
+
+        if (isset($user['is_active']) && (int) $user['is_active'] === 0) {
+            return ['error' => 'Account is deactivated', 'code' => 403];
+        }
+
+        $role = $this->normalizeRoleKey($this->userModel->getRole($user['user_id']));
+        if ($selectedRole && $role && $selectedRole !== $role) {
+            return ['error' => 'Selected role does not match the account role', 'code' => 403];
+        }
+
+        $this->userModel->updateLastLogin($user['user_id']);
+        $this->auditLogModel->log(
+            'User login',
+            $user['user_id'],
+            $user['username'],
+            'Authentication',
+            $user['user_id'],
+            'Login successful'
+        );
+
+        $payload = [
+            'user_id' => $user['user_id'],
+            'username' => $user['username'],
+            'role' => $role,
+            'full_name' => $user['full_name'],
+        ];
+        try {
+            $token = JWTConfig::encode($payload);
+        } catch (Exception $e) {
+            return ['error' => 'JWT configuration error', 'code' => 500];
+        }
+
+        return [
+            'success' => true,
+            'token' => $token,
+            'user' => [
+                'user_id' => $user['user_id'],
+                'username' => $user['username'],
+                'full_name' => $user['full_name'],
+                'email' => $user['email'],
+                'role' => $role,
+                'is_active' => (bool) ($user['is_active'] ?? 1),
+            ],
+        ];
+    }
+
+    private function normalizeRoleKey($role) {
+        $value = strtolower(trim((string) $role));
+        if ($value === '') {
+            return null;
+        }
+
+        if (strpos($value, 'admin') !== false) {
+            return 'admin';
+        }
+
+        if (strpos($value, 'staff') !== false) {
+            return 'staff';
+        }
+
+        if (strpos($value, 'user') !== false) {
+            return 'user';
+        }
+
+        return $value;
+    }
+
+    public function register($data) {
+        // Support two registration flows: admin/staff via existing register UI (which provides username),
+        // and public user registration (provides full_name, email, contact_number, address, password).
+        // Decide public-user by explicit role='user' when provided, otherwise fall back to empty username.
+        $requestedRole = isset($data['role']) ? strtolower(trim((string) $data['role'])) : null;
+        if ($requestedRole === 'admin' || $requestedRole === 'staff') {
+            return ['error' => 'Registration with admin or staff role is not allowed', 'code' => 403];
+        }
+
+        // Anonymous registration is limited to normal users only.
+        $required = ['full_name', 'email', 'password', 'confirm_password'];
+        foreach ($required as $field) {
+            if (empty($data[$field])) {
+                return ['error' => "Field '$field' is required", 'code' => 400];
+            }
+        }
+
+        if ($data['password'] !== $data['confirm_password']) {
+            return ['error' => 'Password confirmation does not match', 'code' => 400];
+        }
+
+        if (strlen($data['password']) < 6) {
+            return ['error' => 'Password must be at least 6 characters', 'code' => 400];
+        }
+
+        if ($this->userModel->findByEmail($data['email'])) {
+            return ['error' => 'Email already registered', 'code' => 409];
+        }
+
+        // Ignore any submitted role_id and always assign normal user role for anonymous registration.
+        $data['role_id'] = $this->userModel->ensureUserRoleExists();
+        $createData = [
+            'username' => !empty($data['username']) ? $data['username'] : null,
+            'full_name' => $data['full_name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'contact_number' => $data['contact_number'] ?? null,
+            'address' => $data['address'] ?? null,
+            'role_id' => $data['role_id'],
+        ];
+
+        $result = $this->userModel->create($createData);
+        if ($result) {
+            $created = $this->userModel->findByEmail($data['email']);
+            return ['success' => true, 'message' => 'Registration successful', 'user' => $created];
+        }
+        return ['error' => 'Registration failed', 'code' => 500];
+    }
+
+    public function logout($data) {
+        // Stateless JWT: logout is performed client-side by clearing token.
+        // This endpoint exists to provide a consistent API and allow server-side
+        // hooks in future (token blacklist, audits).
+        return ['success' => true, 'message' => 'Logged out'];
+    }
+
+    // Dev-mode password reset: no SMTP/mail capability exists in this
+    // codebase, so instead of emailing the code, it's returned directly in
+    // the response as `dev_code` for the frontend to display. When real
+    // email delivery is added later, stop returning `dev_code` and send
+    // the code instead — verifyResetCode()/resetPassword() below don't
+    // need to change.
+    public function forgotPassword($data) {
+        $email = trim((string) ($data['email'] ?? ''));
+        if ($email === '') {
+            return ['error' => 'Email is required', 'code' => 400];
+        }
+
+        $genericResponse = [
+            'success' => true,
+            'message' => 'If an account exists for that email, a verification code has been generated.',
+        ];
+
+        $user = $this->userModel->findByEmail($email);
+        if (!$user) {
+            // Same response whether or not the account exists, so this
+            // endpoint can't be used to enumerate registered emails.
+            return $genericResponse;
+        }
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = date('Y-m-d H:i:s', time() + 600); // 10 minutes
+        $this->userModel->setResetToken($user['user_id'], hash('sha256', $code), $expiresAt);
+
+        $this->auditLogModel->log(
+            'Password reset requested',
+            $user['user_id'],
+            $user['username'],
+            'Authentication',
+            $user['user_id'],
+            'Verification code generated'
+        );
+
+        $genericResponse['dev_code'] = $code;
+        $genericResponse['expires_in_minutes'] = 10;
+        return $genericResponse;
+    }
+
+    public function verifyResetCode($data) {
+        $email = trim((string) ($data['email'] ?? ''));
+        $code = trim((string) ($data['code'] ?? ''));
+        if ($email === '' || $code === '') {
+            return ['error' => 'Email and code are required', 'code' => 400];
+        }
+
+        $user = $this->userModel->verifyResetCode($email, $code);
+        if (!$user) {
+            return ['error' => 'Invalid or expired code', 'code' => 400];
+        }
+
+        return ['success' => true];
+    }
+
+    public function resetPassword($data) {
+        $email = trim((string) ($data['email'] ?? ''));
+        $code = trim((string) ($data['code'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+        $confirmPassword = (string) ($data['confirm_password'] ?? '');
+
+        if ($email === '' || $code === '' || $password === '' || $confirmPassword === '') {
+            return ['error' => 'Email, code, and both password fields are required', 'code' => 400];
+        }
+        if ($password !== $confirmPassword) {
+            return ['error' => 'Password confirmation does not match', 'code' => 400];
+        }
+        if (strlen($password) < 6) {
+            return ['error' => 'Password must be at least 6 characters', 'code' => 400];
+        }
+
+        $user = $this->userModel->verifyResetCode($email, $code);
+        if (!$user) {
+            return ['error' => 'Invalid or expired code', 'code' => 400];
+        }
+
+        $this->userModel->updatePasswordHash($user['user_id'], password_hash($password, PASSWORD_BCRYPT));
+        $this->userModel->clearResetToken($user['user_id']);
+
+        $this->auditLogModel->log(
+            'Password reset completed',
+            $user['user_id'],
+            $user['username'],
+            'Authentication',
+            $user['user_id'],
+            'Password changed via forgot-password flow'
+        );
+
+        return ['success' => true, 'message' => 'Password reset successful'];
+    }
+
+    public function me($userId) {
+        $user = $this->userModel->findById($userId);
+        if (!$user) {
+            return ['error' => 'User not found', 'code' => 404];
+        }
+
+        return [
+            'user_id' => $user['user_id'],
+            'username' => $user['username'],
+            'full_name' => $user['full_name'],
+            'email' => $user['email'],
+            'role' => $this->userModel->getRole($userId),
+            'is_active' => (bool) ($user['is_active'] ?? 1),
+        ];
+    }
+}

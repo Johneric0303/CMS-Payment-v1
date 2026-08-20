@@ -1,0 +1,162 @@
+/*
+  Design System — Component: Tables
+  .data-table and its container (relocated from dashboard.css).
+
+  .table-container's card treatment (background + radius + shadow) was
+  adopted in Batch 5 from a pattern that six page stylesheets had
+  already independently converged on — same rationale as the sidebar
+  icon-rail in Batch 3: when multiple pages arrive at the same
+  improvement on their own, that becomes the canonical version instead
+  of the plainer original. Per-page min-width overrides (620/760/900px,
+  tied to each table's actual column count) are intentionally kept in
+  their own files rather than centralized here, since that number is
+  content-driven, not a style choice.
+
+  .table-toolbar / .table-search / .table-pagination / .table-empty are
+  new, additive classes for patterns the audit found missing; no
+  existing markup references them yet.
+*/
+
+.table-scroll,
+.table-container {
+    overflow-x: auto;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+    font-family: var(--font-sans);
+}
+
+.data-table th,
+.data-table td {
+    padding: 14px 16px;
+    text-align: left;
+    /* Row separator tinted with a blend of the brand green (--color-primary-500)
+       and info blue (--color-info), kept low-alpha so it reads as a hairline. */
+    border-bottom: 1px solid rgba(41, 97, 153, 0.14);
+}
+
+.data-table th {
+    background: var(--color-neutral-50);
+    color: #3b4a55;
+    font-weight: var(--fw-bold);
+    font-size: 0.9rem;
+    border-bottom: 2px solid rgba(41, 97, 153, 0.32);
+}
+
+.data-table tbody tr:nth-child(even) {
+    background: rgba(41, 97, 153, 0.025);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(41, 97, 153, 0.07);
+}
+
+/* --- New sub-parts (additive) --- */
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.table-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 280px;
+    height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+}
+
+.table-search input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    color: var(--color-text);
+    background: transparent;
+}
+
+.table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.table-pagination__page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body-sm);
+    cursor: pointer;
+}
+
+.table-pagination__page.is-active {
+    background: var(--color-primary-500);
+    color: var(--color-white);
+}
+
+/*
+  Previous/Next pagination controls (UI-D). Consolidated here from
+  payments.css/payment-history.css, which had defined identical copies —
+  this is now the single shared definition so any page using the
+  #prevPage/#nextPage + #paginationInfo pattern (see
+  assets/js/shared/pagination.js) is styled consistently without needing
+  its own copy. The per-page copies were left in place; being byte-
+  identical, they're redundant but harmless under the cascade.
+*/
+.pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.pagination-controls button {
+    min-width: 110px;
+}
+
+.pagination-info {
+    color: #556872;
+    font-size: 0.95rem;
+}
+
+.table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-2);
+    padding: var(--space-9) var(--space-4);
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+}
+
+.table-empty i {
+    font-size: 32px;
+    color: var(--color-neutral-300);
+    margin-bottom: var(--space-2);
+}

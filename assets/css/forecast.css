@@ -1,0 +1,231 @@
+/* Forecast module styles */
+.dashboard-body {
+    background: #f4f7fa;
+    font-family: 'Inter', sans-serif;
+    color: #243736;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar sizing/position now comes solely from the shared responsive
+   shell in dashboard.css (Phase 8 audit fix) — this page's own copy was
+   unconditional and was partially defeating dashboard.css's 1024px
+   tablet breakpoint (this page's own 760px mobile rescue rule already
+   covered the phone-width case). */
+
+.sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.sidebar-nav {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.nav-item,
+.nav-item * {
+    text-decoration: none !important;
+}
+
+.nav-item {
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-radius: 10px;
+    color: #d6def3;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.05);
+    transform: translateX(3px);
+}
+
+.nav-item.active {
+    background: #7aa77a;
+    color: #06321a;
+}
+
+.nav-item.admin-only {
+    display: none;
+}
+
+/* margin-left/transition now come from the shared dashboard.css (Phase 8) */
+.main-content {
+    min-height: 100vh;
+}
+
+.top-bar {
+    background: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+}
+
+.top-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* .hamburger and its SVG icon states now come from assets/css/dashboard.css (Batch 6) -- the previous per-page copy had .hamburger input { display: none; }, which made the toggle unreachable by keyboard */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3f7;
+    color: #2b3658;
+}
+
+
+.content-area {
+    padding: 24px;
+}
+
+.forecast-controls {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.forecast-controls label,
+.forecast-controls select,
+.forecast-controls .btn {
+    font-size: 0.95rem;
+}
+
+.forecast-controls input,
+.forecast-controls select {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid #d6dbe6;
+    background: #fff;
+    color: #243736;
+}
+
+/*
+  This page's own .btn rule used to set background:#2b3658 (navy) with no
+  hover/focus-visible states of its own. buttons.css's .btn:hover/.btn:
+  focus-visible (pseudo-class selectors) still applied on top regardless
+  of source order, since a pseudo-class beats a plain class in
+  specificity — so "Generate Forecast" flashed from navy to green on
+  hover/focus, a mismatched, unintentional-looking transition. Removed
+  the override so the shared green .btn (buttons.css) renders
+  consistently in every state, matching primary actions elsewhere in
+  the app.
+*/
+
+/* .stats-row / .stat-card / .stat-title / .stat-value now come from
+   assets/css/dashboard.css so this module's stat cards match every other module. */
+
+.card {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 16px 32px rgba(15,23,42,0.05);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.card h4 {
+    margin-bottom: 18px;
+    color: #243736;
+}
+
+#forecastDetails {
+    width: 100%;
+}
+
+#forecastDetails table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#forecastDetails th,
+#forecastDetails td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eef2f7;
+    text-align: left;
+}
+
+#forecastDetails th {
+    background: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #3b4a55;
+}
+
+/* .status-badge base (shape/padding/size) now comes from assets/css/dashboard.css so
+   this module's badges match the rest of the app; only state colors stay local. */
+
+.status-warning {
+    background: #fff4e5;
+    color: #9d6114;
+}
+
+.service-banner {
+    display: none;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.service-banner.visible {
+    display: block;
+}
+
+.service-banner.warning {
+    background: #fff4e5;
+    color: #9d6114;
+    border: 1px solid #f5cf8a;
+}
+
+.service-banner.danger {
+    background: #fdecec;
+    color: #9c2b2b;
+    border: 1px solid #f3b7b7;
+}
+
+@media (max-width: 1080px) {
+    .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .main-content {
+        margin-left: 0;
+    }
+    .content-area {
+        padding: 16px;
+    }
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* .logout-btn/.Btn (+ .sign/.text sliding animation) now come from assets/css/dashboard.css (Batch 10) */

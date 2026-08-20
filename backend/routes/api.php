@@ -1,0 +1,1039 @@
+<?php
+require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/LotController.php';
+require_once __DIR__ . '/../controllers/DecedentController.php';
+require_once __DIR__ . '/../controllers/ScheduleController.php';
+require_once __DIR__ . '/../controllers/CremationController.php';
+require_once __DIR__ . '/../controllers/RelocationController.php';
+require_once __DIR__ . '/../controllers/PaymentController.php';
+require_once __DIR__ . '/../controllers/NotificationController.php';
+require_once __DIR__ . '/../controllers/AiController.php';
+require_once __DIR__ . '/../controllers/ReportController.php';
+require_once __DIR__ . '/../controllers/ExpirationController.php';
+require_once __DIR__ . '/../controllers/UserController.php';
+require_once __DIR__ . '/../middleware/Auth.php';
+
+$requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$requestUri = $_SERVER['REQUEST_URI'] ?? '';
+$parsedUri = parse_url($requestUri, PHP_URL_PATH);
+$query = [];
+parse_str(parse_url($requestUri, PHP_URL_QUERY) ?? '', $query);
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+$path = trim(str_replace($basePath, '', str_replace('\\', '/', $parsedUri)), '/');
+
+if (!empty($query['route'])) {
+    $path = trim((string) $query['route'], '/');
+} elseif (preg_match('#^index\.php/(.+)$#', $path, $matches)) {
+    $path = $matches[1];
+}
+
+if ($path === '') {
+    $path = 'index';
+}
+
+$controller = new AuthController();
+
+function readRequestBody() {
+    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+    $result = [];
+
+    if (strpos($contentType, 'multipart/form-data') !== false) {
+        $result = $_POST;
+    } else {
+        $raw = file_get_contents('php://input');
+        if ($raw === false || trim($raw) === '') {
+            $result = $_POST;
+        } else {
+            if (strpos($contentType, 'application/json') !== false) {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $result = $decoded;
+                }
+            } elseif (strpos($contentType, 'application/x-www-form-urlencoded') !== false) {
+                parse_str($raw, $parsed);
+                $result = is_array($parsed) ? $parsed : [];
+            } else {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $result = $decoded;
+                } else {
+                    parse_str($raw, $parsed);
+                    $result = is_array($parsed) ? $parsed : [];
+                }
+            }
+        }
+    }
+
+    if (!empty($_FILES)) {
+        $result['files'] = $_FILES;
+    }
+
+    return $result;
+}
+
+if ($path === 'auth/login' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->login($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'auth/register' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->register($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'auth/logout' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->logout($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'auth/forgot-password' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->forgotPassword($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'auth/verify-reset-code' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->verifyResetCode($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'auth/reset-password' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $controller->resetPassword($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+try {
+    $user = AuthMiddleware::authenticate();
+} catch (Exception $e) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
+if ($path === 'auth/me' && $requestMethod === 'GET') {
+    echo json_encode($controller->me($user['user_id']));
+    exit;
+}
+
+$lotController = new LotController();
+$decedentController = new DecedentController();
+$scheduleController = new ScheduleController();
+$aiController = new AiController();
+
+if ($path === 'sections' && $requestMethod === 'GET') {
+    echo json_encode($lotController->getSections());
+    exit;
+}
+if (preg_match('/^sections\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    echo json_encode($lotController->getSection($matches[1]));
+    exit;
+}
+if ($path === 'sections' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->createSection($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^sections\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->updateSection($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^sections\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $lotController->deleteSection($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'blocks' && $requestMethod === 'GET') {
+    $sectionId = $_GET['section_id'] ?? null;
+    echo json_encode($lotController->getBlocks($sectionId));
+    exit;
+}
+if (preg_match('/^blocks\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    echo json_encode($lotController->getBlock($matches[1]));
+    exit;
+}
+if ($path === 'blocks' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->createBlock($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^blocks\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->updateBlock($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^blocks\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $lotController->deleteBlock($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'lot-types' && $requestMethod === 'GET') {
+    echo json_encode($lotController->getLotTypes());
+    exit;
+}
+
+if ($path === 'lots' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['section'])) $filters['section'] = $_GET['section'];
+    if (isset($_GET['lot_number'])) $filters['lot_number'] = $_GET['lot_number'];
+    if (isset($_GET['lot_type'])) $filters['lot_type'] = $_GET['lot_type'];
+    if (isset($_GET['category'])) $filters['lot_type'] = $_GET['category'];
+    if (isset($_GET['min_price'])) $filters['min_price'] = $_GET['min_price'];
+    if (isset($_GET['max_price'])) $filters['max_price'] = $_GET['max_price'];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['block_id'])) $filters['block_id'] = $_GET['block_id'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($lotController->getLots($filters, $pagination));
+    exit;
+}
+if ($path === 'lots/stats' && $requestMethod === 'GET') {
+    echo json_encode($lotController->getStats());
+    exit;
+}
+if (preg_match('/^lots\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    echo json_encode($lotController->getLot($matches[1]));
+    exit;
+}
+if ($path === 'lots' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->createLot($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^lots\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $lotController->updateLot($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^lots\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $lotController->deleteLot($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'schedules/check-conflict' && $requestMethod === 'GET') {
+    $lotId = $_GET['lot_id'] ?? null;
+    $date = $_GET['date'] ?? null;
+    $time = $_GET['time'] ?? null;
+    $result = $scheduleController->checkConflict($lotId, $date, $time);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'schedules/calendar' && $requestMethod === 'GET') {
+    $month = $_GET['month'] ?? date('m');
+    $year = $_GET['year'] ?? date('Y');
+    echo json_encode($scheduleController->calendar($month, $year));
+    exit;
+}
+
+if ($path === 'schedules/mine' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['lot_number'])) $filters['lot_number'] = $_GET['lot_number'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    if (isset($_GET['page'])) $filters['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $filters['per_page'] = $_GET['per_page'];
+    if (isset($_GET['upcoming'])) $filters['upcoming'] = true;
+    echo json_encode($scheduleController->mine($user['user_id'], $filters));
+    exit;
+}
+
+if ($path === 'schedules/recommend' && $requestMethod === 'POST') {
+    // Used by both the admin/staff wizard and the citizen "Reserve Burial
+    // Slot" wizard (Phase 6) — any authenticated role may request lot
+    // recommendations for their own booking.
+    AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    echo json_encode($aiController->recommend($input));
+    exit;
+}
+
+if ($path === 'schedules/recommend-type' && $requestMethod === 'POST') {
+    // Batch M4: lot-type ranking, called by the chat assistant when the user
+    // explicitly asks it to recommend a type instead of naming one. Same
+    // caller pattern/role gate as schedules/recommend above — deliberately
+    // NOT added under ai/* to avoid recreating the ai/recommend-vs-
+    // schedules/recommend duplicate-route situation the Batch M audit found.
+    AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    echo json_encode($aiController->recommendTypes($input));
+    exit;
+}
+
+if ($path === 'schedules/stats' && $requestMethod === 'GET') {
+    AuthMiddleware::requireRole(['admin', 'staff']);
+    $year = $_GET['year'] ?? null;
+    echo json_encode($scheduleController->stats($year));
+    exit;
+}
+
+if ($path === 'schedules' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['lot_id'])) $filters['lot_id'] = $_GET['lot_id'];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    if (isset($_GET['month'])) $filters['month'] = $_GET['month'];
+    if (isset($_GET['year'])) $filters['year'] = $_GET['year'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    if (isset($_GET['page'])) $filters['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $filters['per_page'] = $_GET['per_page'];
+    if (isset($_GET['awaiting_confirmation'])) $filters['awaiting_confirmation'] = true;
+    echo json_encode($scheduleController->index($filters, $user));
+    exit;
+}
+
+if (preg_match('/^schedules\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $scheduleController->show($matches[1], $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'schedules' && $requestMethod === 'POST') {
+    $input = readRequestBody();
+    $result = $scheduleController->store($input, $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^schedules\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $input = readRequestBody();
+    $result = $scheduleController->update($matches[1], $input, $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^schedules\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $result = $scheduleController->destroy($matches[1], $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+// ============================================
+// CREMATION MANAGEMENT ROUTES
+// ============================================
+
+$cremationController = new CremationController();
+
+if ($path === 'cremations/stats' && $requestMethod === 'GET') {
+    $columbarium = $_GET['columbarium'] ?? null;
+    echo json_encode($cremationController->getStats($columbarium));
+    exit;
+}
+
+if ($path === 'cremations/niches' && $requestMethod === 'GET') {
+    $columbarium = $_GET['columbarium'] ?? null;
+    echo json_encode($cremationController->getNiches($columbarium));
+    exit;
+}
+
+if ($path === 'cremations/columbariums' && $requestMethod === 'GET') {
+    echo json_encode($cremationController->columbariums());
+    exit;
+}
+
+if ($path === 'cremations/suggest-niche' && $requestMethod === 'GET') {
+    $columbarium = $_GET['columbarium'] ?? null;
+    echo json_encode($cremationController->suggestNiche($columbarium));
+    exit;
+}
+
+if ($path === 'cremations/assign' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $cremationController->assignNiche($input, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'cremations' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['columbarium'])) $filters['columbarium'] = $_GET['columbarium'];
+    if (isset($_GET['deceased_id'])) $filters['deceased_id'] = $_GET['deceased_id'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($cremationController->index($filters, $pagination));
+    exit;
+}
+
+if (preg_match('/^cremations\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $cremationController->show($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'cremations' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $cremationController->store($input, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^cremations\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $cremationController->update($matches[1], $input, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^cremations\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $cremationController->destroy($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+$relocationController = new RelocationController();
+
+if ($path === 'relocations/stats' && $requestMethod === 'GET') {
+    echo json_encode($relocationController->stats());
+    exit;
+}
+
+if ($path === 'relocations' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['deceased_id'])) $filters['deceased_id'] = $_GET['deceased_id'];
+    if (isset($_GET['from_lot_id'])) $filters['from_lot_id'] = $_GET['from_lot_id'];
+    if (isset($_GET['to_lot_id'])) $filters['to_lot_id'] = $_GET['to_lot_id'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($relocationController->index($filters, $pagination));
+    exit;
+}
+
+if (preg_match('/^relocations\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $relocationController->show($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'relocations' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $relocationController->store($input, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^relocations\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    // If approving, completing, or denying, these are handled below.
+    if (isset($matches[1]) && preg_match('/^relocations\/\d+\/(approve|complete|deny)$/', $path) === 0) {
+        $result = $relocationController->update($matches[1], $input, $user['user_id']);
+        http_response_code($result['code'] ?? 200);
+        unset($result['code']);
+        echo json_encode($result);
+        exit;
+    }
+}
+
+if (preg_match('/^relocations\/(\d+)\/approve$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $relocationController->approve($matches[1], $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^relocations\/(\d+)\/complete$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $relocationController->complete($matches[1], $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^relocations\/(\d+)\/deny$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $relocationController->deny($matches[1], $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^relocations\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $relocationController->destroy($matches[1], $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+$paymentController = new PaymentController();
+
+if ($path === 'payments/mine' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $filters = [];
+    if (isset($_GET['verification_status'])) $filters['verification_status'] = $_GET['verification_status'];
+    if (isset($_GET['transaction_type'])) $filters['transaction_type'] = $_GET['transaction_type'];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    if (isset($_GET['reference_id'])) $filters['reference_id'] = $_GET['reference_id'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($paymentController->mine($user['user_id'], $filters, $pagination));
+    exit;
+}
+
+if ($path === 'payments' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $filters = [];
+    if (isset($_GET['transaction_type'])) $filters['transaction_type'] = $_GET['transaction_type'];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    if (isset($_GET['reference_id'])) $filters['reference_id'] = $_GET['reference_id'];
+    if (isset($_GET['verification_status'])) $filters['verification_status'] = $_GET['verification_status'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($paymentController->index($filters, $pagination));
+    exit;
+}
+
+if ($path === 'payments/expected-amount' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $transactionType = $_GET['transaction_type'] ?? null;
+    $referenceId = $_GET['reference_id'] ?? null;
+    echo json_encode($paymentController->resolveExpectedAmount($transactionType, $referenceId));
+    exit;
+}
+
+if ($path === 'payments' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    $result = $paymentController->store($input, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^payments\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $paymentController->show($matches[1], $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^payments\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    $result = $paymentController->update($matches[1], $input, $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^payments\/(\d+)\/verify$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $status = $input['verification_status'] ?? null;
+    $result = $paymentController->verify($matches[1], $status, $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'payments/pending/verify-all' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $paymentController->verifyAllPending('Verified', $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'payments/pending/reject-all' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $paymentController->verifyAllPending('Rejected', $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^payments\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $paymentController->destroy($matches[1], $user['user_id']);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'payments/revenue' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    echo json_encode($paymentController->revenue($filters));
+    exit;
+}
+
+if ($path === 'payments/revenue-by-month' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $year = $_GET['year'] ?? date('Y');
+    echo json_encode($paymentController->revenueByMonth($year));
+    exit;
+}
+
+if ($path === 'payments/revenue-breakdown' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    echo json_encode($paymentController->revenueBreakdown($filters));
+    exit;
+}
+
+if ($path === 'payments/verification-breakdown' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    echo json_encode($paymentController->verificationBreakdown($filters));
+    exit;
+}
+
+if ($path === 'payments/revenue-by-method' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    echo json_encode($paymentController->revenueByMethod($filters));
+    exit;
+}
+
+$notificationController = new NotificationController();
+
+if ($path === 'notifications' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $filters = [];
+    if (isset($_GET['type'])) $filters['notification_type'] = $_GET['type'];
+    echo json_encode($notificationController->index($filters));
+    exit;
+}
+
+if ($path === 'notifications' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $notificationController->store($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'notifications/unread-count' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    echo json_encode($notificationController->unreadCount());
+    exit;
+}
+
+if (preg_match('/^notifications\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $notificationController->show($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^notifications\/(\d+)\/read$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $result = $notificationController->markRead($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'notifications/mark-all-read' && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $result = $notificationController->markAllRead();
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^notifications\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $notificationController->destroy($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+require_once __DIR__ . '/../models/AuditLog.php';
+$auditLogModel = new AuditLog();
+
+if ($path === 'audit-logs' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $filters = [];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    if (isset($_GET['action'])) $filters['action'] = $_GET['action'];
+    if (isset($_GET['entity_type'])) $filters['entity_type'] = $_GET['entity_type'];
+    if (isset($_GET['user_id'])) $filters['user_id'] = $_GET['user_id'];
+    $limit = $_GET['limit'] ?? 100;
+    $offset = $_GET['offset'] ?? 0;
+    echo json_encode($auditLogModel->findAll($filters, $limit, $offset));
+    exit;
+}
+
+$userController = new UserController();
+$reportController = new ReportController();
+
+if ($path === 'users' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $filters = [];
+    if (isset($_GET['role'])) $filters['role'] = $_GET['role'];
+    if (isset($_GET['is_active'])) $filters['is_active'] = $_GET['is_active'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($userController->index($filters, $pagination));
+    exit;
+}
+
+if (preg_match('/^users\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $userController->show($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'users' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $userController->store($input, $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^users\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $userController->update($matches[1], $input, $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^users\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $userController->destroy($matches[1], $user);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'reports/occupancy' && $requestMethod === 'GET') {
+    echo json_encode($reportController->occupancy());
+    exit;
+}
+
+if ($path === 'reports/occupancy-trend' && $requestMethod === 'GET') {
+    AuthMiddleware::requireRole(['admin', 'staff']);
+    $months = isset($_GET['months']) ? (int) $_GET['months'] : 12;
+    echo json_encode($reportController->occupancyTrend($months));
+    exit;
+}
+
+if ($path === 'reports/revenue' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['date_from'])) $filters['date_from'] = $_GET['date_from'];
+    if (isset($_GET['date_to'])) $filters['date_to'] = $_GET['date_to'];
+    echo json_encode($reportController->revenue($filters));
+    exit;
+}
+
+if ($path === 'reports/expiration' && $requestMethod === 'GET') {
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($reportController->expiration($pagination));
+    exit;
+}
+
+if ($path === 'ai/health' && $requestMethod === 'GET') {
+    echo json_encode($aiController->health());
+    exit;
+}
+
+// Batch M7: the 'ai/recommend' route (admin/staff only) was removed here —
+// it called the exact same AiController::recommend() as 'schedules/recommend'
+// below (open to admin/staff/user), had zero frontend callers (confirmed via
+// repo-wide search), and its presence risked a future developer "fixing" a
+// route nothing actually used. AiController::recommend() itself is untouched
+// and still live via schedules/recommend.
+
+if ($path === 'ai/forecast' && $requestMethod === 'GET') {
+    // Phase 6: the citizen wizard's capacity advisory (Phase 5) also calls
+    // this, in addition to the admin/staff Capacity Forecast page.
+    AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $months = isset($_GET['months']) ? $_GET['months'] : 6;
+    echo json_encode($aiController->forecast($months));
+    exit;
+}
+
+if ($path === 'ai/narrate' && $requestMethod === 'POST') {
+    // Phase 6: the citizen wizard's outcome narration (Phase 4) also calls this.
+    AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    echo json_encode($aiController->narrate($input));
+    exit;
+}
+
+if ($path === 'ai/extract' && $requestMethod === 'POST') {
+    // Batch M3: LLM-assisted preference extraction, called by the shared chat
+    // assistant (both wizards) only when its deterministic extractor found
+    // nothing in a message. Same role gate as ai/narrate/ai/forecast above.
+    AuthMiddleware::requireRole(['admin', 'staff', 'user']);
+    $input = readRequestBody();
+    echo json_encode($aiController->extract($input));
+    exit;
+}
+
+if ($path === 'ai/parameters' && $requestMethod === 'GET') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $module = $_GET['module'] ?? null;
+    echo json_encode($aiController->getParameters($module));
+    exit;
+}
+
+if (preg_match('/^ai\/parameters\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $aiController->updateParameter($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+$expirationController = new ExpirationController();
+
+if ($path === 'expiration-records' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['renewed'])) $filters['renewed'] = $_GET['renewed'];
+    if (isset($_GET['exhumation_status'])) $filters['exhumation_status'] = $_GET['exhumation_status'];
+    if (isset($_GET['lot_id'])) $filters['lot_id'] = $_GET['lot_id'];
+    if (isset($_GET['status'])) $filters['status'] = $_GET['status'];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($expirationController->index($filters, $pagination));
+    exit;
+}
+
+if (preg_match('/^expiration-records\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    $result = $expirationController->show($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'expiration-records' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $expirationController->store($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^expiration-records\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $input = readRequestBody();
+    $result = $expirationController->update($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if (preg_match('/^expiration-records\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin']);
+    $result = $expirationController->destroy($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+if ($path === 'expiration-records/stats' && $requestMethod === 'GET') {
+    echo json_encode($expirationController->stats());
+    exit;
+}
+
+if ($path === 'expiration-records/generate-notifications' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $days = $_GET['days'] ?? 30;
+    echo json_encode($expirationController->generateNotifications($days));
+    exit;
+}
+
+if ($path === 'decedents' && $requestMethod === 'GET') {
+    $filters = [];
+    if (isset($_GET['q'])) $filters['q'] = $_GET['q'];
+    if (isset($_GET['lot_id'])) $filters['lot_id'] = $_GET['lot_id'];
+    if (isset($_GET['section'])) $filters['section'] = $_GET['section'];
+    if (isset($_GET['is_cremated'])) $filters['is_cremated'] = $_GET['is_cremated'];
+    $pagination = [];
+    if (isset($_GET['page'])) $pagination['page'] = $_GET['page'];
+    if (isset($_GET['per_page'])) $pagination['per_page'] = $_GET['per_page'];
+    echo json_encode($decedentController->index($filters, $pagination, $user));
+    exit;
+}
+if ($path === 'decedents/stats' && $requestMethod === 'GET') {
+    echo json_encode($decedentController->stats());
+    exit;
+}
+if (preg_match('/^decedents\/(\d+)$/', $path, $matches) && $requestMethod === 'GET') {
+    echo json_encode($decedentController->show($matches[1], $user));
+    exit;
+}
+if ($path === 'decedents' && $requestMethod === 'POST') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $decedentController->store($input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^decedents\/(\d+)$/', $path, $matches) && $requestMethod === 'PUT') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $input = readRequestBody();
+    $result = $decedentController->update($matches[1], $input);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+if (preg_match('/^decedents\/(\d+)$/', $path, $matches) && $requestMethod === 'DELETE') {
+    $user = AuthMiddleware::requireRole(['admin', 'staff']);
+    $result = $decedentController->destroy($matches[1]);
+    http_response_code($result['code'] ?? 200);
+    unset($result['code']);
+    echo json_encode($result);
+    exit;
+}
+
+http_response_code(404);
+echo json_encode(['error' => 'Endpoint not found']);

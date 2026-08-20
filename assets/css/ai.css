@@ -1,0 +1,174 @@
+/* AI configuration page-specific styles */
+.ai-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.config-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.config-actions h3 {
+    margin-bottom: 0.5rem;
+}
+
+.config-status {
+    min-width: 260px;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #1f2937;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    transition: background var(--duration-base) var(--easing-standard),
+                color var(--duration-base) var(--easing-standard);
+}
+
+.config-status.is-online {
+    background: var(--color-success-soft);
+    color: var(--color-success-strong);
+    box-shadow: inset 0 0 0 1px rgba(22, 101, 52, 0.15);
+}
+
+.config-status.is-offline {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-strong);
+    box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.15);
+}
+
+.ai-params-table input[type="text"] {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+}
+
+.ai-params-table .btn-small {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.88rem;
+}
+
+.ai-message {
+    margin-top: 1rem;
+    min-height: 1.8rem;
+    font-weight: 600;
+}
+
+.ai-message.success {
+    color: #065f46;
+}
+
+.ai-message.error {
+    color: #991b1b;
+}
+
+/* Base layout (display/justify/gap/margin) now comes from the shared
+   .table-toolbar in assets/css/components/tables.css (Batch 5); only the
+   wrap behavior needed on this page is kept here. */
+.table-toolbar {
+    flex-wrap: wrap;
+}
+
+.table-toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+}
+
+.table-toolbar select {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+}
+
+/* Logout button styles */
+.logout-btn,
+.Btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.199);
+    background-color: white;
+    padding: 0;
+}
+
+.sign {
+    width: 100%;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sign svg,
+.sign i {
+    width: 17px;
+}
+
+.sign svg path,
+.sign i {
+    color: black;
+}
+
+.text {
+    position: absolute;
+    right: 0%;
+    width: 0%;
+    opacity: 0;
+    color: white;
+    font-size: 1.2em;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.Btn:hover,
+.logout-btn:hover {
+    background-color: black;
+    width: 125px;
+    border-radius: 40px;
+}
+
+.Btn:hover .sign,
+.logout-btn:hover .sign {
+    width: 30%;
+    padding-left: 20px;
+}
+
+.Btn:hover .sign svg path,
+.logout-btn:hover .sign svg path,
+.Btn:hover .sign i,
+.logout-btn:hover .sign i {
+    color: white;
+}
+
+.Btn:hover .text,
+.logout-btn:hover .text {
+    opacity: 1;
+    width: 70%;
+    padding-right: 10px;
+}
+
+.Btn:active,
+.logout-btn:active {
+    transform: translate(2px, 2px);
+}

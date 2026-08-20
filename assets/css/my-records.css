@@ -1,0 +1,783 @@
+/* ============================================
+   DECEDENT RECORDS MODULE STYLES
+   Sidebar matches dashboard – no internal scroll
+   ============================================ */
+
+.dashboard-body {
+    background: #f4f7fa;
+    font-family: 'Inter', sans-serif;
+    color: #243736;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---------- SIDEBAR (FIXED, NO SCROLL) ---------- */
+.sidebar {
+    width: 260px;
+    background: #2b3658;
+    color: #fff;
+    position: fixed;
+    height: 100vh;
+    overflow-y: visible;               /* no scrollbar inside sidebar */
+    padding-top: 0;
+    box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+    transition: transform 220ms ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.brand i {
+    background: #fff;
+    color: #2b3658;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.sidebar-nav {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    overflow-y: visible;
+}
+
+.nav-item,
+.nav-item * {
+    text-decoration: none !important;
+}
+
+.nav-item {
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #d6def3;
+    border-radius: 8px;
+    margin: 0;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.nav-item .icon {
+    font-size: 1.1rem;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-item span:not(.icon) {
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    transform: translateX(4px);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: #7aa77a;
+    color: #06321a;
+}
+
+.nav-item.admin-only {
+    display: none;
+}
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+}
+
+.user-chip {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.user-chip:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.user-chip i {
+    font-size: 1.5rem;
+    color: #7aa77a;
+    flex-shrink: 0;
+}
+
+.user-chip div {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.user-chip span {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.user-chip small {
+    color: #a0a8b5;
+    font-size: 0.7rem;
+}
+
+/* ---------- MAIN CONTENT AREA ---------- */
+.main-content {
+    margin-left: 260px;
+    flex: 1;
+    min-height: 100vh;
+    transition: margin-left 220ms ease;
+}
+
+/* .sidebar.collapsed pin/unpin now comes from the shared dashboard.css (Batch 3) */
+
+/* ---------- TOP BAR ---------- */
+.top-bar {
+    background: #fff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.top-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* .hamburger and its SVG icon states now come from assets/css/dashboard.css (Batch 6) -- the previous per-page copy had .hamburger input { display: none; }, which made the toggle unreachable by keyboard */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.notification-icon {
+    font-size: 1.1rem;
+    color: #2b3658;
+    cursor: pointer;
+    position: relative;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: bold;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3f7;
+    color: #2b3658;
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+}
+
+.user-role {
+    color: #6b7a73;
+    font-size: 0.8rem;
+}
+
+
+.content-area {
+    padding: 20px;
+}
+
+/* ---------- MODULE SPECIFIC STYLES (decedent records) ---------- */
+.records-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-add{
+    position: relative;
+    height: 50px;
+    width: 220px;
+    background: transparent;
+    border: 2px solid #2c5e47;
+    border-radius: 30px;
+    cursor: pointer;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: all .45s ease;
+}
+
+.btn-add .btn-txt{
+    position: relative;
+    z-index: 2;
+
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    color:#2c5e47;
+    font-weight:700;
+    letter-spacing:1px;
+
+    transition:.45s;
+}
+
+.btn-add::after{
+    content:"";
+    position:absolute;
+
+    width:10px;
+    height:10px;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%) scale(0);
+
+    border-radius:50%;
+    background:#2c5e47;
+
+    transition:.55s ease;
+}
+
+.btn-add:hover::after{
+    transform:translate(-50%,-50%) scale(35);
+}
+
+.btn-add:hover{
+    border-color:#2c5e47;
+    box-shadow:0 8px 25px rgba(44,94,71,.35);
+}
+
+.btn-add:hover .btn-txt{
+    color:#fff;
+}
+
+.btn-add:active{
+    transform:scale(.96);
+}
+/* .stats-row / .stat-card / .stat-title / .stat-value / .stat-sub now come from
+   assets/css/dashboard.css so this module's stat cards match every other module. */
+
+/* .table-container now comes from assets/css/components/tables.css (Batch 5) */
+
+/* .data-table base styling now comes from assets/css/components/tables.css (Batch 5) */
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-view{
+
+    width:42px;
+    height:42px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:#eff6ff;
+
+    color:#2563eb;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    overflow:hidden;
+
+    position:relative;
+
+    transition:.35s ease;
+
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.btn-view i{
+
+    font-size:15px;
+
+    transition:.35s ease;
+
+}
+
+/* Hover */
+
+.btn-view:hover{
+
+    background:#2563eb;
+
+    color:white;
+
+    transform:translateY(-3px);
+
+    box-shadow:0 10px 25px rgba(37,99,235,.35);
+
+}
+
+/* Eye Animation */
+
+.btn-view:hover i{
+
+    transform:scale(1.25);
+
+}
+
+/* Click */
+
+.btn-view:active{
+
+    transform:scale(.90);
+
+}
+
+.btn-edit-row{
+
+    width:42px;
+    height:42px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:#fff8eb;
+
+    color:#f59e0b;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    overflow:hidden;
+
+    position:relative;
+
+    transition:.35s ease;
+
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.btn-edit-row i{
+
+    font-size:15px;
+
+    transition:.35s ease;
+
+}
+
+/* Hover */
+
+.btn-edit-row:hover{
+
+    background:#f59e0b;
+
+    color:white;
+
+    transform:translateY(-3px);
+
+    box-shadow:0 10px 25px rgba(245,158,11,.35);
+
+}
+
+/* Pencil Animation */
+
+.btn-edit-row:hover i{
+
+    transform:rotate(-25deg) scale(1.2);
+
+}
+
+/* Click */
+
+.btn-edit-row:active{
+
+    transform:scale(.90);
+
+}
+.btn-delete-row{
+
+    width:42px;
+    height:42px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:#fff5f5;
+
+    color:#dc2626;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    overflow:hidden;
+
+    position:relative;
+
+    transition:.35s ease;
+
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.btn-delete-row i{
+
+    font-size:15px;
+
+    transition:.35s ease;
+
+}
+
+/* Hover */
+
+.btn-delete-row:hover{
+
+    background:#dc2626;
+
+    color:white;
+
+    transform:translateY(-3px);
+
+    box-shadow:0 10px 25px rgba(220,38,38,.35);
+
+}
+
+/* Bin Animation */
+
+.btn-delete-row:hover i{
+
+    transform:rotate(-25deg) scale(1.2);
+
+}
+
+/* Click */
+
+.btn-delete-row:active{
+
+    transform:scale(.90);
+
+}
+
+.btn-view {
+    color: #2c5e47;
+}
+
+.btn-edit-row {
+    color: #eab308;
+}
+
+.btn-delete-row {
+    color: #dc2626;
+}
+
+.btn-view:focus-visible,
+.btn-edit-row:focus-visible,
+.btn-delete-row:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+/* ---------- MODALS ---------- */
+/* .modal overlay now comes from assets/css/components/modals.css (Batch 5) */
+/* background/radius/padding/shadow now come from assets/css/components/modals.css (Batch 5); sizing kept as page-specific */
+.modal-content {
+    max-width: 650px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+/* .close / .close-view now come from assets/css/components/modals.css so this
+   module's modal close button matches every other module. */
+
+/* .form-group / .form-group label now come from assets/css/components/forms.css
+   so this page's form spacing/labels match every other module. */
+
+/* .form-group input/select/textarea now come from assets/css/components/forms.css (Batch 5) */
+
+.btn-save{
+    width:170px;
+    height:48px;
+
+    border-radius:40px;
+    border:1px solid rgba(255,255,255,.15);
+
+    background:#2c5e47;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    cursor:pointer;
+
+    overflow:hidden;
+
+    transition:.35s ease;
+
+    margin:20px auto 0;
+}
+
+.IconContainer{
+
+    width:34px;
+    height:34px;
+
+    background:linear-gradient(
+        to bottom,
+        #6bcf85,
+        #2c8c5a
+    );
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    transition:.35s ease;
+
+    z-index:2;
+}
+
+.IconContainer i{
+    color:white;
+    font-size:15px;
+}
+
+.btn-save .text{
+
+    width:80px;
+    height:100%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:white;
+
+    font-weight:600;
+    font-size:.95rem;
+
+    transition:.35s ease;
+}
+
+/* Hover */
+
+.btn-save:hover{
+
+    box-shadow:
+        0 10px 30px rgba(44,94,71,.35);
+
+    background:#214c39;
+}
+
+.btn-save:hover .IconContainer{
+
+    width:150px;
+    border-radius:40px;
+}
+
+.btn-save:hover .text{
+
+    width:0;
+    opacity:0;
+    font-size:0;
+}
+
+/* Click */
+
+.btn-save:active{
+
+    transform:scale(.96);
+}
+
+.btn-edit{
+
+    position:relative;
+
+    width:170px;
+    height:48px;
+
+    margin-top:20px;
+
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+
+    padding:0 22px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#2c5e47;
+
+    color:#fff;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    overflow:hidden;
+
+    transition:.35s ease;
+
+    box-shadow:
+        5px 5px 0 #214c39;
+}
+
+/* Text */
+
+.edit-text{
+
+    transition:.35s ease;
+
+    letter-spacing:.4px;
+}
+
+/* Icon */
+
+.edit-icon{
+
+    position:absolute;
+
+    right:20px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    transition:.35s ease;
+}
+
+.edit-icon i{
+
+    font-size:15px;
+
+    color:white;
+
+    transition:.35s ease;
+}
+
+/* Hover */
+
+.btn-edit:hover{
+
+    background:#24513d;
+}
+
+.btn-edit:hover .edit-text{
+
+    color:transparent;
+}
+
+.btn-edit:hover .edit-icon{
+
+    right:50%;
+
+    transform:translateX(50%) rotate(-18deg) scale(1.15);
+}
+
+/* Click */
+
+.btn-edit:active{
+
+    transform:translate(3px,3px);
+
+    box-shadow:
+        2px 2px 0 #214c39;
+}
+
+/* ---------- RESPONSIVE ---------- */
+/* Sidebar/rail responsive behavior now comes from the shared dashboard.css (Batch 3) */
+@media (max-width: 1024px) {
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+    .records-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+/* .logout-btn/.Btn (+ .sign/.text sliding animation) now come from assets/css/dashboard.css (Batch 10) */

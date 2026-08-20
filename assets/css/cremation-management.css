@@ -1,0 +1,566 @@
+/* ============================================
+   CREMATION MANAGEMENT MODULE STYLES
+   Sidebar matches dashboard – no internal scroll
+   ============================================ */
+
+.dashboard-body {
+    background: #f4f7fa;
+    font-family: 'Inter', sans-serif;
+    color: #243736;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar sizing/position now comes solely from the shared responsive
+   shell in dashboard.css (Phase 8 audit fix) — this page's own copy was
+   unconditional and silently defeated dashboard.css's 1024px/768px
+   collapse breakpoints by winning the cascade at every width. */
+
+.sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.brand i {
+    background: #fff;
+    color: #2b3658;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.sidebar-nav {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    overflow-y: visible;
+}
+
+.nav-item,
+.nav-item * {
+    text-decoration: none !important;
+}
+
+.nav-item {
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #d6def3;
+    border-radius: 8px;
+    margin: 0;
+}
+
+.nav-item .icon {
+    font-size: 1.1rem;
+    width: 22px;
+    text-align: center;
+}
+
+.nav-item span:not(.icon) {
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    transform: translateX(4px);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: #7aa77a;
+    color: #06321a;
+}
+
+.nav-item.admin-only {
+    display: none;
+}
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+}
+
+.user-chip {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 10px;
+}
+
+.user-chip i {
+    font-size: 1.5rem;
+    color: #7aa77a;
+}
+
+.user-chip div {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-chip span {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.user-chip small {
+    color: #a0a8b5;
+    font-size: 0.7rem;
+}
+
+/* ---------- MAIN CONTENT ---------- */
+.main-content {
+    flex: 1;
+    min-height: 100vh;
+}
+
+/* margin-left/transition and .sidebar.collapsed pin/unpin now come from the shared dashboard.css (Batch 3 / Phase 8) */
+
+/* ---------- TOP BAR ---------- */
+.top-bar {
+    background: #fff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* .hamburger and its SVG icon states now come from assets/css/dashboard.css (Batch 6) -- the previous per-page copy had .hamburger input { display: none; }, which made the toggle unreachable by keyboard */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.notification-icon {
+    font-size: 1.1rem;
+    color: #2b3658;
+    cursor: pointer;
+    position: relative;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3f7;
+    color: #2b3658;
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* .logout-btn/.Btn (+ .sign/.text sliding animation) now come from assets/css/dashboard.css (Batch 10) */
+
+.user-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.user-role {
+    color: #6b7a73;
+    font-size: 0.8rem;
+}
+
+
+.content-area {
+    padding: 20px;
+}
+
+/* ---------- CREMATION MANAGEMENT SPECIFIC ---------- */
+/* .stats-row / .stat-card / .stat-title / .stat-value / .stat-sub now come from
+   assets/css/dashboard.css so this module's stat cards match every other module. */
+
+.toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+/* Add button — matches the animated pill (expanding-circle hover) design
+   used in Lot Management (.btn-add-lot) and Decedent Records (.btn-add),
+   replicated here for visual consistency across modules (UI-H). */
+.btn-add {
+    position: relative;
+    height: 50px;
+    min-width: 200px;
+    padding: 0 24px;
+    background: transparent;
+    border: 2px solid #2c5e47;
+    border-radius: 30px;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all .45s ease;
+}
+
+.btn-add .btn-txt {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #2c5e47;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: .45s;
+}
+
+.btn-add::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    background: #2c5e47;
+    transition: .55s ease;
+}
+
+.btn-add:hover::after {
+    transform: translate(-50%, -50%) scale(35);
+}
+
+.btn-add:hover {
+    border-color: #2c5e47;
+    box-shadow: 0 8px 25px rgba(44, 94, 71, .35);
+}
+
+.btn-add:hover .btn-txt {
+    color: #fff;
+}
+
+.btn-add:active {
+    transform: scale(.96);
+}
+
+.btn-add:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+.columbarium-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+}
+
+.niche-card {
+    background: white;
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid #edf2f7;
+    cursor: pointer;
+    text-align: center;
+}
+
+.niche-card:hover {
+    transform: translateY(-2px);
+}
+
+.niche-card:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+.niche-number {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #1e2f2a;
+}
+
+.niche-location {
+    font-size: 0.75rem;
+    color: #6c867c;
+    margin: 4px 0;
+}
+
+.niche-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.status-occupied {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-available {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.deceased-name {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2c5e47;
+}
+
+/* ---------- MODALS ---------- */
+/* .modal overlay now comes from assets/css/components/modals.css (Batch 5) */
+/* background/radius/padding/shadow now come from assets/css/components/modals.css (Batch 5); max-width/width kept as page-specific sizing */
+.modal-content {
+    max-width: 550px;
+    width: 90%;
+}
+
+/* .close / .close-view now come from assets/css/components/modals.css so this
+   module's modal close button matches every other module. */
+
+/* .form-group / .form-group label now come from assets/css/components/forms.css
+   so this page's form spacing/labels match every other module. */
+
+/* .form-group input/select/textarea now come from assets/css/components/forms.css (Batch 5) */
+
+/* Save button — matches the slide-reveal icon-pill design used in Lot
+   Management (.bookmarkBtn) and Decedent Records (.btn-save), replicated
+   here for visual consistency across modules (UI-H). Requires markup:
+   <span class="IconContainer"><i class="fas fa-save"></i></span><span class="text">Save</span> */
+.btn-save {
+    width: 170px;
+    height: 48px;
+    margin: 20px auto 0;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 40px;
+    background: #2c5e47;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: .35s ease;
+}
+
+.btn-save .IconContainer {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(to bottom, #6bcf85, #2c8c5a);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .35s ease;
+    z-index: 2;
+}
+
+.btn-save .IconContainer i {
+    color: white;
+    font-size: 15px;
+}
+
+.btn-save .text {
+    width: 80px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: .95rem;
+    transition: .35s ease;
+}
+
+.btn-save:hover {
+    box-shadow: 0 10px 30px rgba(44, 94, 71, .35);
+    background: #214c39;
+}
+
+.btn-save:hover .IconContainer {
+    width: 150px;
+    border-radius: 40px;
+}
+
+.btn-save:hover .text {
+    width: 0;
+    opacity: 0;
+    font-size: 0;
+}
+
+.btn-save:active {
+    transform: scale(.96);
+}
+
+/* Edit button — matches the press-shadow + icon-slide design used in Lot
+   Management's .btn-edit, replicated here for visual consistency across
+   modules (UI-H). Requires markup:
+   <span class="edit-text">Edit Record</span><i class="fas fa-pen edit-icon"></i> */
+.btn-edit {
+    position: relative;
+    width: 170px;
+    height: 48px;
+    margin-top: 20px;
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 22px;
+    border: none;
+    border-radius: 14px;
+    background: #2c5e47;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    overflow: hidden;
+    transition: .35s ease;
+    box-shadow: 5px 5px 0 #214c39;
+}
+
+.btn-edit .edit-text {
+    transition: .35s ease;
+    letter-spacing: .4px;
+}
+
+.btn-edit .edit-icon {
+    position: absolute;
+    right: 20px;
+    font-size: 15px;
+    color: white;
+    transition: .35s ease;
+}
+
+.btn-edit:hover {
+    background: #24513d;
+}
+
+.btn-edit:hover .edit-text {
+    color: transparent;
+}
+
+.btn-edit:hover .edit-icon {
+    right: 50%;
+    transform: translateX(50%) rotate(-18deg) scale(1.15);
+}
+
+.btn-edit:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 #214c39;
+}
+
+.btn-assign {
+    background: #2c5e47;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    margin-top: 0.8rem;
+    margin-right: 6px;
+}
+
+.btn-delete {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    margin-top: 0.8rem;
+}
+
+.btn-save:focus-visible,
+.btn-edit:focus-visible,
+.btn-assign:focus-visible,
+.btn-delete:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+/* ---------- RESPONSIVE ---------- */
+/* Sidebar/rail responsive behavior now comes from the shared dashboard.css (Batch 3) */
+@media (max-width: 1024px) {
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+    .columbarium-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Batch N6: auto-assign niche suggestion (Add New Cremation Record modal) */
+.niche-suggest-row {
+    display: flex;
+    gap: 8px;
+}
+
+.niche-suggest-row input {
+    flex: 1;
+}
+
+.niche-suggest-row .btn-secondary {
+    flex-shrink: 0;
+    white-space: nowrap;
+}

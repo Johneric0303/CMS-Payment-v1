@@ -1,0 +1,17 @@
+# Environment files
+.env
+.environment
+
+# Python virtual environments
+python-ai/venv/
+python-ai/.venv/
+__pycache__/
+*.py[cod]
+
+# Local runtime artifacts
+backend/storage/logs/
+backend/storage/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db

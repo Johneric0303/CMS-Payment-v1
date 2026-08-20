@@ -1,0 +1,611 @@
+/* Shared dashboard layout and component styles */
+.dashboard-body {
+    background: var(--color-bg);
+    font-family: 'Inter', sans-serif;
+    color: #243736;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    background: #2b3658;
+    color: var(--color-white);
+    position: fixed;
+    height: 100vh;
+    overflow-y: visible;
+    padding-top: 0;
+    box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+    transition: transform 220ms ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.brand i {
+    background: var(--color-white);
+    color: #2b3658;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.sidebar-nav {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.sidebar, .sidebar * {
+    pointer-events: auto;
+}
+
+.nav-item,
+.nav-item * {
+    text-decoration: none !important;
+}
+
+.sidebar .nav-item {
+    width: 100%;
+    min-height: 42px;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: left;
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    color: #d6def3;
+    border-radius: 8px;
+    margin: 0;
+    transition: all 0.16s ease;
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+}
+
+.nav-item .icon {
+    font-size: 1.1rem;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-item span:not(.icon) {
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    transform: translateX(4px);
+    color: var(--color-white);
+}
+
+.nav-item.active {
+    background: var(--color-primary-300);
+    color: #06321a;
+}
+
+.nav-item:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: -2px;
+}
+
+.nav-item.admin-only {
+    display: none;
+}
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+}
+
+.user-chip {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.user-chip:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.user-chip i {
+    font-size: 1.5rem;
+    color: var(--color-primary-300);
+    flex-shrink: 0;
+}
+
+.user-chip div {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.user-chip span {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--color-white);
+}
+
+.user-chip small {
+    color: #a0a8b5;
+    font-size: 0.7rem;
+}
+
+.main-content {
+    margin-left: 260px;
+    flex: 1;
+    min-height: 100vh;
+    transition: margin-left 220ms ease;
+    background: var(--color-bg);
+}
+
+.sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: 0;
+}
+
+.top-bar {
+    background: var(--color-white);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.top-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/*
+  Hamburger toggle (Batch 6) — was previously duplicated per-page with
+  `.hamburger input { display: none; }`, which removes the checkbox from
+  the tab order entirely and made this control unreachable by keyboard
+  on every page that had it. Fixed here to be visually hidden but still
+  focusable, and centralized so it isn't re-broken by a future copy-paste.
+*/
+.hamburger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    user-select: none;
+    border-radius: var(--radius-sm);
+}
+
+.hamburger input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.hamburger input:focus-visible + svg {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.hamburger svg {
+    width: 28px;
+    height: 28px;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hamburger .line {
+    fill: none;
+    stroke: #2b3658;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+    transition:
+        stroke-dasharray 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+        stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+        stroke 0.3s;
+}
+
+.hamburger .line-top-bottom {
+    stroke-dasharray: 12 63;
+}
+
+.hamburger:hover .line {
+    stroke: var(--color-primary-500);
+}
+
+.hamburger input:checked + svg {
+    transform: rotate(-45deg);
+}
+
+.hamburger input:checked + svg .line-top-bottom {
+    stroke-dasharray: 20 300;
+    stroke-dashoffset: -32.42;
+}
+
+.user-info {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.notification-icon {
+    font-size: 1.1rem;
+    color: #2b3658;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+}
+
+.notification-icon:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 3px;
+}
+
+/*
+  Logout button (.Btn/.logout-btn + .sign/.text sliding-reveal animation).
+  This exact block used to be copy-pasted verbatim into ~14 page CSS
+  files; centralized here (Batch 10) since every page needs it and none
+  of them differed. .sign/.text are intentionally bare (not scoped to
+  .logout-btn) because a couple of pages reuse the same sliding-label
+  animation for other icon buttons (e.g. the save button's .text) via a
+  more specific descendant selector in their own page CSS, which still
+  wins for the properties it redeclares.
+*/
+.logout-btn,
+.Btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.199);
+    background-color: white;
+    padding: 0;
+}
+
+.sign {
+    width: 100%;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sign svg,
+.sign i {
+    width: 17px;
+}
+
+.sign svg path,
+.sign i {
+    color: black;
+}
+
+.text {
+    position: absolute;
+    right: 0%;
+    width: 0%;
+    opacity: 0;
+    color: white;
+    font-size: 1.2em;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.Btn:hover,
+.logout-btn:hover {
+    background-color: black;
+    width: 125px;
+    border-radius: 40px;
+}
+
+.Btn:hover .sign,
+.logout-btn:hover .sign {
+    width: 30%;
+    padding-left: 20px;
+}
+
+.Btn:hover .sign svg path,
+.logout-btn:hover .sign svg path,
+.Btn:hover .sign i,
+.logout-btn:hover .sign i {
+    color: white;
+}
+
+.Btn:hover .text,
+.logout-btn:hover .text {
+    opacity: 1;
+    width: 70%;
+    padding-right: 10px;
+}
+
+.Btn:active,
+.logout-btn:active {
+    transform: translate(2px, 2px);
+}
+
+.logout-btn:focus-visible,
+.Btn:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 3px;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    border-radius: var(--radius-avatar);
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-avatar);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface-soft);
+    color: #2b3658;
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+}
+
+.user-role {
+    color: #6b7a73;
+    font-size: 0.8rem;
+}
+
+
+.content-area {
+    padding: 20px;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--color-white);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.05);
+}
+
+.stat-title {
+    font-size: 0.85rem;
+    color: #6b7a73;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #243736;
+}
+
+.stat-sub {
+    margin-top: 8px;
+    color: #8494a5;
+    font-size: 0.82rem;
+}
+
+/*
+  Buttons, cards, and tables have moved to assets/css/components/
+  (buttons.css, cards.css, tables.css) as part of the Batch 2 design
+  system rollout. .card-grid stays here — it's a layout helper, not
+  part of the card component itself.
+*/
+
+.card-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-warning {
+    background: var(--color-warning-soft);
+    color: #9d6114;
+}
+
+.status-danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-strong);
+}
+
+.status-success {
+    background: var(--color-success-soft);
+    color: var(--color-success-strong);
+}
+
+.status-info {
+    background: var(--color-info-soft);
+    color: var(--color-info-strong);
+}
+
+.status-neutral {
+    background: var(--color-neutral-100);
+    color: var(--color-neutral-700);
+}
+
+/*
+  Modals and form fields have moved to assets/css/components/
+  (modals.css, forms.css) as part of the Batch 2 design system rollout.
+*/
+
+.recent-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.recent-list li {
+    background: var(--color-white);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.05);
+}
+
+/*
+  Responsive shell (Batch 3). This is the icon-rail pattern that several
+  page stylesheets had already independently converged on (lot-management,
+  decedent-records, my-records, etc.) — adopted here as the one canonical
+  version so it comes from a single shared file instead of being
+  copy-pasted per page.
+  Desktop (>=1025px): sidebar fixed, full width, labels visible;
+    .collapsed manually pins it away — unchanged from before.
+  Tablet (769-1024px): sidebar narrows to a 70px icon-only rail —
+    always visible, no hamburger interaction needed.
+  Mobile (<=768px): sidebar goes off-canvas at full width; .collapsed
+    reveals it as a drawer, with a dimmed backdrop behind it. The
+    backdrop is visual only (pointer-events: none) — closing the
+    drawer is still via the hamburger, exactly as before, so no JS
+    needed to change.
+*/
+@media (max-width: 1024px) {
+    .stats-row,
+    .card-grid,
+    .activity-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sidebar {
+        width: 70px;
+    }
+
+    .brand span,
+    .nav-item span:not(.icon) {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 70px;
+    }
+}
+
+@media (max-width: 768px) {
+    .content-area {
+        padding: 16px;
+    }
+
+    .stats-row,
+    .card-grid,
+    .activity-row {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(0);
+    }
+
+    .brand span,
+    .nav-item span:not(.icon) {
+        display: inline;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .sidebar.collapsed ~ .main-content::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: var(--overlay-scrim);
+        z-index: 90;
+        pointer-events: none;
+    }
+}

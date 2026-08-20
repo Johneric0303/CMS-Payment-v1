@@ -1,0 +1,238 @@
+/* Expiration monitoring module styles */
+.dashboard-body {
+    background: #f4f7fa;
+    font-family: 'Inter', sans-serif;
+    color: #243736;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar sizing/position now comes solely from the shared responsive
+   shell in dashboard.css (Phase 8 audit fix). A comment further down
+   this file already claimed the shared shell governed this — it didn't,
+   because this unconditional copy was still winning the cascade at
+   every width and silently defeating dashboard.css's 1024px/768px
+   collapse breakpoints. */
+
+.sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.nav-item,
+.nav-item * {
+    text-decoration: none !important;
+}
+
+.nav-item {
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-radius: 10px;
+    color: #d6def3;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.05);
+    transform: translateX(3px);
+}
+
+.nav-item.active {
+    background: #7aa77a;
+    color: #06321a;
+}
+
+/* margin-left/transition now come from the shared dashboard.css (Phase 8) */
+.main-content {
+    min-height: 100vh;
+    flex: 1;
+}
+
+.top-bar {
+    background: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+}
+
+.top-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* .hamburger and its SVG icon states now come from assets/css/dashboard.css (Batch 6) -- the previous per-page copy had .hamburger input { display: none; }, which made the toggle unreachable by keyboard */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3f7;
+    color: #2b3658;
+}
+
+
+.content-area {
+    padding: 24px;
+}
+
+/* .sidebar.collapsed pin/unpin now comes from the shared dashboard.css (Batch 3) */
+
+/* .stats-row / .stat-card / .stat-title / .stat-value now come from
+   assets/css/dashboard.css so this module's stat cards match every other module. */
+
+.control-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.filter-select {
+    border: 1px solid #d6dbe6;
+    background: #fff;
+    color: #243736;
+    padding: 12px 14px;
+    border-radius: 14px;
+    min-width: 220px;
+}
+
+/* .btn-primary now comes from assets/css/components/buttons.css (Batch 5) */
+
+.card {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 16px 32px rgba(15,23,42,0.05);
+    padding: 22px;
+    margin-bottom: 24px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.card-block h4 {
+    margin-bottom: 10px;
+}
+
+.card-block p {
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+/* .data-table base styling now comes from assets/css/components/tables.css (Batch 5); its min-width (620px) already matches this table's needs */
+
+/* .data-table th/td styling now comes from assets/css/components/tables.css (Batch 5) */
+
+/* .status-badge base (shape/padding/size) now comes from assets/css/dashboard.css so
+   this module's badges match the rest of the app; only state colors stay local. */
+
+.status-warning {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.status-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* .btn-ghost now comes from assets/css/components/buttons.css (Batch 5) */
+
+.status-message {
+    margin-top: 12px;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.btn-ghost + .btn-ghost {
+    margin-left: 8px;
+}
+
+.activity-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.activity-block {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 16px 32px rgba(15,23,42,0.05);
+}
+
+.activity-block h4 {
+    margin-bottom: 10px;
+}
+
+.activity-block p {
+    color: #64748b;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 1080px) {
+    .stats-row,
+    .card-grid,
+    .activity-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Sidebar/rail responsive behavior now comes from the shared dashboard.css (Batch 3) */
+
+@media (max-width: 760px) {
+    .content-area {
+        padding: 16px;
+    }
+
+    .top-bar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .user-info {
+        width: 100%;
+        justify-content: flex-end;
+        margin-top: 8px;
+    }
+}
+
+
+/* .logout-btn/.Btn (+ .sign/.text sliding animation) now come from assets/css/dashboard.css (Batch 10) */
